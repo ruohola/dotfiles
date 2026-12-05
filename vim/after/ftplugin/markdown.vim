@@ -50,6 +50,34 @@ let g:markdown_fenced_languages = [
     \ 'html', 'css', 'json', 'jsonc', 'yaml', 'mermaid'
 \]
 
+" Set the YAML frontmatter's `updated` key (the `modification-date-key` in zk's
+" config) to the current ISO date, adding it right after `created` if it's missing.
+" (`append()` keeps the cursor and the view on the same text by itself.)
+function! s:SetUpdatedDate() abort
+    if getline(1) !=# '---'
+        echo 'No frontmatter'
+        return
+    endif
+    let l:line = 'updated: ' . strftime('%Y-%m-%d')
+    let l:created = 0
+    for l:lnum in range(2, line('$'))
+        let l:text = getline(l:lnum)
+        if l:text ==# '---'
+            break
+        elseif l:text =~# '^updated:'
+            call setline(l:lnum, l:line)
+            return
+        elseif l:text =~# '^created:'
+            let l:created = l:lnum
+        endif
+    endfor
+    if !l:created
+        echo 'No created key in frontmatter'
+        return
+    endif
+    call append(l:created, l:line)
+endfunction
+
 " Settings for `zk` notes.
 if !empty(finddir('.zk', escape(expand('%:p:h'), ' ,') . ';'))
     setlocal softtabstop=4 shiftwidth=4  " Obsidian can only use 4-space indents.
@@ -60,6 +88,8 @@ if !empty(finddir('.zk', escape(expand('%:p:h'), ' ,') . ';'))
     " Put the securemodeline to the YAML frontmatter instead of the file beginning.
     " It's cleaner and Obsidian won't otherwise even render the frontmatter.
     nnoremap <buffer> <Leader>M <Cmd>execute "normal! ggo# vim: tw=0 spell"<Bar>noautocmd write<Bar>doautocmd SecureModeLines BufRead<Bar>normal! ``<CR>
+    " Set the frontmatter's `updated` date to today.
+    nnoremap <buffer> <Leader>U <Cmd>call <SID>SetUpdatedDate()<CR>
 endif
 
 " Enable spell checking and line length checking when editing pull request body with GitHub CLI tool.
