@@ -4,24 +4,29 @@ setlocal wrap
 
 setlocal dictionary=/usr/share/dict/words
 
-" Return the keys for starting a date header so that it always ends up
-" separated by exactly one empty line from the text above, i.e. only add
-" the leading newlines that aren't already there.
-function! s:StartDateHeader() abort
-    let l:line = line('.')
-    if !empty(getline(l:line))
-        return "o\<CR>"
-    elseif l:line > 1 && !empty(getline(l:line - 1))
-        return 'o'
-    else
-        return 'a'
+" Insert the current date as a setext header starting from the first column, and
+" put the cursor on the empty line after it. Lines are set directly instead of
+" typed, so they don't pick up the indent or list marker of e.g. a bullet above.
+" The header always ends up separated by exactly one empty line from the text
+" above, i.e. only add the leading empty lines that aren't already there.
+function! s:InsertDateHeader(format) abort
+    let l:date = strftime(a:format)
+    let l:lines = [l:date, repeat('-', strchars(l:date)), '', '']
+    let l:lnum = line('.')
+    if !empty(getline(l:lnum))
+        call insert(l:lines, '')
+    elseif empty(getline(l:lnum - 1))  " Also true on line 1, as `getline(0)` is ''.
+        " Write the date over the current empty line.
+        call setline(l:lnum, remove(l:lines, 0))
     endif
+    call append(l:lnum, l:lines)
+    call cursor(l:lnum + len(l:lines), 1)
 endfunction
 
 " Insert the current ISO date as a header.
-nnoremap <expr> <Leader>* <SID>StartDateHeader() . '<C-R>=strftime("%Y-%m-%d")<CR><CR>----------<CR><CR><Esc>'
+nnoremap <Leader>* <Cmd>call <SID>InsertDateHeader('%Y-%m-%d')<CR>
 " With the weekday.
-nnoremap <expr> <Leader><Leader>* <SID>StartDateHeader() . '<C-R>=strftime("%a %Y-%m-%d")<CR><CR>--------------<CR><CR><Esc>'
+nnoremap <Leader><Leader>* <Cmd>call <SID>InsertDateHeader('%a %Y-%m-%d')<CR>
 
 " Paste a Markdown link from the clipboard.
 nnoremap <Leader>p a[](<C-R>=trim(@+)<CR>)<Esc>`[a
