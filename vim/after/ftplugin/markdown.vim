@@ -55,32 +55,47 @@ let g:markdown_fenced_languages = [
     \ 'html', 'css', 'json', 'jsonc', 'yaml', 'mermaid'
 \]
 
-" Set the YAML frontmatter's `updated` key (the `modification-date-key` in zk's
-" config) to the current ISO date, adding it right after `created` if it's missing.
+" Files whose `updated` date bump was declined, so it's only asked once per Vim session.
+" (The `get()`, as this ftplugin is sourced again for every Markdown buffer.)
+let s:updated_declined = get(s:, 'updated_declined', {})
+
+" When saving a modified buffer, offer to set the YAML frontmatter's `updated` key
+" (the `modification-date-key` in zk's config) to the current ISO date if it isn't
+" already, adding it right after `created` if it's missing.
 " (`append()` keeps the cursor and the view on the same text by itself.)
-function! s:SetUpdatedDate() abort
-    if getline(1) !=# '---'
-        echo 'No frontmatter'
+function! s:PromptUpdatedDate() abort
+    let l:file = expand('<afile>:p')
+    if !&modified || has_key(s:updated_declined, l:file) || getline(1) !=# '---'
         return
     endif
-    let l:line = 'updated: ' . strftime('%Y-%m-%d')
+    let l:date = strftime('%Y-%m-%d')
+    let l:line = 'updated: ' . l:date
+    let l:updated = 0
     let l:created = 0
     for l:lnum in range(2, line('$'))
         let l:text = getline(l:lnum)
         if l:text ==# '---'
             break
         elseif l:text =~# '^updated:'
-            call setline(l:lnum, l:line)
-            return
+            let l:updated = l:lnum
         elseif l:text =~# '^created:'
             let l:created = l:lnum
         endif
     endfor
-    if !l:created
-        echo 'No created key in frontmatter'
+    " Nothing to do for a note that's already up to date or was created today.
+    if !l:created || getline(l:updated) ==# l:line || getline(l:created) ==# 'created: ' . l:date
         return
     endif
-    call append(l:created, l:line)
+    " `unsilent`, as the prompt would otherwise be hidden under the `silent write` of
+    " a plain `:w` (see `SilentWrite` in vimrc).
+    unsilent let l:answer = confirm('Set `updated` to today?', "&Yes\n&No", 1)
+    if l:answer != 1
+        let s:updated_declined[l:file] = 1
+    elseif l:updated
+        call setline(l:updated, l:line)
+    else
+        call append(l:created, l:line)
+    endif
 endfunction
 
 " Settings for `zk` notes.
@@ -93,8 +108,10 @@ if !empty(finddir('.zk', escape(expand('%:p:h'), ' ,') . ';'))
     " Put the securemodeline to the YAML frontmatter instead of the file beginning.
     " It's cleaner and Obsidian won't otherwise even render the frontmatter.
     nnoremap <buffer> <Leader>M <Cmd>execute "normal! ggo# vim: tw=0 spell"<Bar>noautocmd write<Bar>doautocmd SecureModeLines BufRead<Bar>normal! ``<CR>
-    " Set the frontmatter's `updated` date to today.
-    nnoremap <buffer> <Leader>U <Cmd>call <SID>SetUpdatedDate()<CR>
+    augroup ZkUpdatedDate
+        autocmd! * <buffer>
+        autocmd BufWritePre <buffer> call <SID>PromptUpdatedDate()
+    augroup END
 endif
 
 " Enable spell checking and line length checking when editing pull request body with GitHub CLI tool.
