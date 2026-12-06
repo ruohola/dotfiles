@@ -1234,9 +1234,10 @@ augroup END
 
 
 " Write silently when saving with a plain `:w`.
+" `++nested`, as otherwise the write wouldn't trigger any `BufWrite*` autocmds.
 augroup SilentWrite
     autocmd!
-    autocmd CmdlineLeave : call <SID>SilentWrite()
+    autocmd CmdlineLeave : ++nested call <SID>SilentWrite()
 augroup END
 
 
