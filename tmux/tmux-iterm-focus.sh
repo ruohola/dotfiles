@@ -1,12 +1,13 @@
 #!/bin/sh
 
 # Toggle an iTerm2 "focus mode": either the default narrow side margins or wide
-# ones eating `focus_percentage` of the window width on each side.
+# ones leaving the content `focus_width` wide, whatever the window width.
 #
 # Requires: System Settings > Privacy & Security > Accessibility > iTerm.app ON
 
+# (Both in points, like the window size from System Events.)
 default_margin=5
-focus_percentage=20
+focus_width=928  # 92 columns with the current font.
 
 # iTerm2 starts drawing with an externally written margin right away, but keeps
 # its old character grid until the window gets re-laid out, leaving the content
@@ -39,7 +40,15 @@ else
             ;;
     esac
 
-    defaults write com.googlecode.iterm2 TerminalMargin -int $((width * focus_percentage / 100))
+    # The toggle tells the modes apart by the margin, so it has to end up wider
+    # than the default one.
+    margin=$(((width - focus_width) / 2))
+    if [ "$margin" -le "$default_margin" ]; then
+        tmux display-message 'The iTerm2 window is too narrow for focus mode'
+        exit 1
+    fi
+
+    defaults write com.googlecode.iterm2 TerminalMargin -int "$margin"
     defaults write com.googlecode.iterm2 ExtendBackgroundColorIntoMargins -bool false
 fi
 
