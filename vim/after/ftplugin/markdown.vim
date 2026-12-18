@@ -42,6 +42,8 @@ function! s:ToggleMarkdownPreview() abort
 endfunction
 
 nnoremap <buffer> <Leader>e <Cmd>call <SID>ToggleMarkdownPreview()<CR>
+" Toggle rendering the Markdown in the buffer itself (md-render.vim is off by default).
+nnoremap <buffer> <Leader>w <Cmd>MdRender<CR>
 
 " Prepend a securemodelines header that enables spell checking and undoes
 " the default Markdown `textwidth` above, so the file won't be hard wrapped.

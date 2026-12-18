@@ -93,6 +93,8 @@ Plug 'neoclide/coc.nvim', {'branch': 'release', 'do': g:__coc_patch}
 
 Plug 'junegunn/goyo.vim'               " Distration-free writing
 Plug 'junegunn/limelight.vim'          " Focus only on the current paragraph
+" Very new plugin, so pinned commit.
+Plug 'sigurdurf/md-render.vim', { 'commit': 'c7cc161ababd03a41bbb52c64396392b4970f3c8' } " Render Markdown in the buffer
 
 Plug 'christoomey/vim-tmux-navigator', { 'on': [] } " Navigate from Vim splits to tmux panes
 
@@ -418,6 +420,12 @@ augroup GoyoMode
 augroup END
 
 
+" sigurdurf/md-render.vim
+" Only render when toggled on with the mapping in the Markdown ftplugin.
+let g:md_render = {'enabled': v:false}
+let g:md_render_nerd_font = 1
+
+
 " christoomey/vim-tmux-navigator
 if exists('$TMUX')
     let g:tmux_navigator_no_mappings = 1
@@ -470,6 +478,26 @@ function! s:SolarizedHighlights() abort
 
     " Make Markdown inline `code` spans green instead of the default string color.
     execute 'highlight markdownCode ctermfg=2 guifg=' . g:terminal_ansi_colors[2]
+
+    " Make md-render.vim use solarized colors instead of the ones it blends or hardcodes.
+    " Heading bars and code blocks get the cursor line background, bullets and checkboxes
+    " the blue of Markdown list markers, and table borders the dim comment color.
+    for l:i in range(1, 6)
+        execute 'highlight! link MdRenderH' . l:i . 'Bg CursorLine'
+    endfor
+    highlight! link MdRenderCode CursorLine
+    highlight! link MdRenderCodeInline CursorLine
+    highlight! link MdRenderBullet markdownListMarker
+    highlight! link MdRenderUnchecked markdownListMarker
+    highlight! link MdRenderChecked markdownListMarker
+    highlight! link MdRenderTable Comment
+    " Solarized accents for the GitHub callouts instead of GitHub's own colors.
+    for [l:kind, l:color] in [['Note', 4], ['Tip', 2], ['Important', 13], ['Warning', 3], ['Caution', 1]]
+        execute 'highlight MdRender' . l:kind . ' ctermfg=' . l:color
+            \ . ' guifg=' . g:terminal_ansi_colors[l:color]
+        execute 'highlight MdRender' . l:kind . 'Title cterm=bold gui=bold ctermfg=' . l:color
+            \ . ' guifg=' . g:terminal_ansi_colors[l:color]
+    endfor
 
     " Mark coc.nvim symbol usages with a violet background, keeping syntax colors.
     execute 'highlight CocHighlightText gui=NONE cterm=NONE'
