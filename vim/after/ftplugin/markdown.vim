@@ -24,14 +24,14 @@ function! s:InsertDateHeader(format) abort
 endfunction
 
 " Insert the current ISO date as a header.
-nnoremap <Leader>* <Cmd>call <SID>InsertDateHeader('%Y-%m-%d')<CR>
+nnoremap <buffer> <Leader>* <Cmd>call <SID>InsertDateHeader('%Y-%m-%d')<CR>
 " With the weekday.
-nnoremap <Leader><Leader>* <Cmd>call <SID>InsertDateHeader('%a %Y-%m-%d')<CR>
+nnoremap <buffer> <Leader><Leader>* <Cmd>call <SID>InsertDateHeader('%a %Y-%m-%d')<CR>
 
 " Paste a Markdown link from the clipboard.
-nnoremap <Leader>p a[](<C-R>=trim(@+)<CR>)<Esc>`[a
+nnoremap <buffer> <Leader>p a[](<C-R>=trim(@+)<CR>)<Esc>`[a
 " Use a visual selection as the link text.
-xmap <Leader>p <Plug>VSurround]%a(<C-R>=trim(@+)<CR>)<Esc>`[h
+xmap <buffer> <Leader>p <Plug>VSurround]%a(<C-R>=trim(@+)<CR>)<Esc>`[h
 
 function! s:ToggleMarkdownPreview() abort
     if bufexists(get(b:, '_run_term', -1))
