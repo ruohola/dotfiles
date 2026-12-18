@@ -8,30 +8,30 @@ Keeping node alive for the full `EXIT_TIMEOUT`, raised to 5 s, gives that
 shutdown and the force-kill time to finish.
 
 diff --git a/build/index.js b/build/index.js
-index a6f75db..8f0ef9b 100644
+index 7918322..df72c23 100644
 --- a/build/index.js
 +++ b/build/index.js
-@@ -128162,7 +128162,7 @@ var init_language_client = __esm({
+@@ -130225,7 +130225,7 @@ var init_language_client = __esm({
              };
              let cmd = workspace_default.expand(json.command);
              if (transport === void 0 || transport === 0 /* stdio */) {
--              const serverProcess = child_process.spawn(cmd, args, options3);
-+              const serverProcess = child_process.spawn(cmd, args, { ...options3, detached: true });
+-              const serverProcess = spawnServer(cmd, args, options3);
++              const serverProcess = spawnServer(cmd, args, { ...options3, detached: true });
                if (!serverProcess || !serverProcess.pid) {
                  return handleChildProcessStartError(serverProcess, `Launching server using command ${cmd} failed.`);
                }
-@@ -128176,7 +128176,7 @@ var init_language_client = __esm({
+@@ -130239,7 +130239,7 @@ var init_language_client = __esm({
                  promise = createClientSocketTransport(transport.port);
                }
                return promise.then((transport2) => {
--                const serverProcess = child_process.spawn(cmd, args, options3);
-+                const serverProcess = child_process.spawn(cmd, args, { ...options3, detached: true });
+-                const serverProcess = spawnServer(cmd, args, options3);
++                const serverProcess = spawnServer(cmd, args, { ...options3, detached: true });
                  if (!serverProcess || !serverProcess.pid) {
                    transport2.dispose();
                    return handleChildProcessStartError(serverProcess, `Launching server using command ${cmd} failed.`);
-@@ -146202,11 +146202,8 @@ var init_plugin = __esm({
+@@ -148281,11 +148281,8 @@ var init_plugin = __esm({
  function gracefulExit(signal) {
-   logger73.info(`Received ${signal}, stopping language servers`);
+   logger74.info(`Received ${signal}, stopping language servers`);
    mcp_default.stop();
 -  let timer = setTimeout(() => exitFn(0), EXIT_TIMEOUT);
 -  void services_default.stopAll(EXIT_TIMEOUT).finally(() => {
@@ -43,10 +43,10 @@ index a6f75db..8f0ef9b 100644
  }
  function registerExitHandlers() {
    let exiting = false;
-@@ -146226,7 +146223,7 @@ var init_exit = __esm({
+@@ -148305,7 +148302,7 @@ var init_exit = __esm({
      init_mcp();
      init_services();
-     logger73 = createLogger("exit");
+     logger74 = createLogger("exit");
 -    EXIT_TIMEOUT = 1e3;
 +    EXIT_TIMEOUT = 5e3;
      exitFn = (code) => process.exit(code);
