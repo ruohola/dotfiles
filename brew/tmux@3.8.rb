@@ -2,8 +2,8 @@
 class TmuxAT38 < Formula
   desc "Terminal multiplexer"
   homepage "https://tmux.github.io/"
-  url "https://github.com/tmux/tmux/releases/download/3.8/tmux-3.8.tar.gz"
-  sha256 "e79c699c7e949dccd0a4a125e17b8d1261e311b16979dbc8eb34542f3966d82e"
+  url "https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz"
+  sha256 "fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9"
   license "ISC"
 
   depends_on "pkgconf" => :build
@@ -34,6 +34,6 @@ class TmuxAT38 < Formula
   end
 
   test do
-    assert_match "3.8", shell_output("#{bin}/tmux -V")
+    assert_match "3.8a", shell_output("#{bin}/tmux -V")
   end
 end
